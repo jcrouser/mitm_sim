@@ -1,0 +1,56 @@
+<h3>User: {{ user }}</h3>
+<p>Your public key: {{ pub }}</p>
+
+<h4>Step 1: Get recipient key</h4>
+<input id="target" placeholder="bob">
+<button onclick="getKey()">Get Key</button>
+<p id="key"></p>
+
+<h4>Step 2: (Optional) Verify key</h4>
+<button onclick="verify()">Verify</button>
+<p id="code"></p>
+
+<h4>Step 3: Send message</h4>
+<input id="message" placeholder="message">
+<button onclick="send()">Send</button>
+
+<script>
+let currentKey = "";
+
+function getKey() {
+  fetch("/get_key", {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({target: document.getElementById("target").value})
+  })
+  .then(r => r.json())
+  .then(d => {
+    currentKey = d.key;
+    document.getElementById("key").innerText = "Key: " + d.key;
+  });
+}
+
+function verify() {
+  fetch("/verify", {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({target: document.getElementById("target").value})
+  })
+  .then(r => r.json())
+  .then(d => {
+    document.getElementById("code").innerText = "Code: " + d.code;
+  });
+}
+
+function send() {
+  fetch("/send", {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({
+      recipient: document.getElementById("target").value,
+      key: currentKey,
+      message: document.getElementById("message").value
+    })
+  });
+}
+</script>
