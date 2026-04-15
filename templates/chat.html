@@ -16,40 +16,62 @@
 
 <script>
 let currentKey = "";
+let verified = false;
 
 function getKey() {
+  const target = document.getElementById("target").value;
+
   fetch("/get_key", {
     method: "POST",
     headers: {"Content-Type": "application/json"},
-    body: JSON.stringify({target: document.getElementById("target").value})
+    body: JSON.stringify({target: target})
   })
   .then(r => r.json())
   .then(d => {
     currentKey = d.key;
+    verified = false; // reset verification when key changes
     document.getElementById("key").innerText = "Key: " + d.key;
+    document.getElementById("code").innerText = "";
   });
 }
 
 function verify() {
+  const target = document.getElementById("target").value;
+
   fetch("/verify", {
     method: "POST",
     headers: {"Content-Type": "application/json"},
-    body: JSON.stringify({target: document.getElementById("target").value})
+    body: JSON.stringify({target: target})
   })
   .then(r => r.json())
   .then(d => {
+    verified = true;
     document.getElementById("code").innerText = "Code: " + d.code;
   });
 }
 
 function send() {
+  const target = document.getElementById("target").value;
+  const message = document.getElementById("message").value;
+
+  if (!target) {
+    alert("Enter a recipient.");
+    return;
+  }
+
+  if (!currentKey) {
+    alert("You must retrieve a key first.");
+    return;
+  }
+
   fetch("/send", {
     method: "POST",
     headers: {"Content-Type": "application/json"},
     body: JSON.stringify({
-      recipient: document.getElementById("target").value,
+      recipient: target,
       key: currentKey,
-      message: document.getElementById("message").value
+      message: message,
+      verified: verified
     })
   });
 }
